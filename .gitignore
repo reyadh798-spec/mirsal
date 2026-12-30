@@ -6,3 +6,4 @@ media/
 Thumbs.db
 uploads/
 *.bak.json
+.lift_report.json
