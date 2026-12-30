@@ -183,6 +183,22 @@ select{width:100%;min-height:50px;border:1px solid rgba(18,51,45,.18);border-rad
 .insight>span{color:var(--lime);font-size:12px;font-weight:700;padding-top:3px}
 .insight p{font-size:14px;line-height:1.9;color:#e2ebe6}
 .insight small{grid-column:2;color:#a9bdb5;font-size:11px;line-height:1.8;margin-top:-7px}
+.collide-box{border-color:#4a3d20}
+.collide-box strong{color:#e2c98a}
+.collide-box small{color:#a9803f;direction:rtl}
+.infect{margin-top:14px;border:1px solid #24312c;border-radius:14px;background:#0c1512;padding:14px 16px}
+.infect-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.infect-head span{color:#c3d2cb;font-size:12.5px;font-weight:700}
+.infect-head button{background:#122018;color:#8fbfa9;border:1px solid #24312c;border-radius:10px;min-height:44px;padding:8px 16px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:700}
+.infect-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.infect-item{display:flex;flex-direction:column;gap:5px;background:#0f1a15;border:1px solid #1c2823;border-radius:10px;padding:9px 10px;cursor:pointer;font-family:inherit;text-align:right;color:#dbe6df;transition:border-color .15s}
+.infect-item:hover{border-color:#3f8f6d}
+.infect-item .iname{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.infect-item .ival{font-size:12px;font-weight:700;direction:ltr;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.infect-item .ibar{flex:1;height:4px;border-radius:2px;background:#18251f;position:relative;overflow:hidden}
+.infect-item .ibar i{position:absolute;top:0;bottom:0;border-radius:2px}
+.infect-item .ival b.neg{color:#ff8f8f}.infect-item .ival b.pos{color:#6fe0a8}
+.infect-note{display:block;color:#7d938a;font-size:10px;line-height:1.8;margin-top:9px}
 .model-note{position:relative;color:#8fa79d;font-size:10px;line-height:1.85;max-width:900px}
 .model-note b{color:#c3d2cb}
 .compare-toolbar{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:18px}
@@ -539,9 +555,21 @@ dialog::backdrop{background:rgba(7,28,24,.66);backdrop-filter:blur(5px)}
           <div class="shock-row"><span class="shock-name" id="entityBarName">الشركة</span><div class="diverging"><i id="entityBar"></i></div><b class="shock-value" id="entityShockValue" dir="ltr">—</b></div>
         </div>
         <div class="beta-box"><span>بيتا التاريخية · β</span><strong id="betaValue" dir="ltr">—</strong><b id="betaWord">—</b><small id="alphaValue" dir="ltr">α = —</small></div>
+        <div class="beta-box collide-box"><span>الأثر التراكمي المقدر · تصادم</span><strong id="cumValue" dir="ltr">—</strong><b id="cumWord">—</b><small id="betaMode">—</small></div>
+      </div>
+      <div class="shock-control">
+        <div class="shock-label"><label for="daysRange">مدة التصادم — كم يوم تستمر الصدمة؟</label><output id="daysOutput" for="daysRange" dir="ltr">يوم واحد</output></div>
+        <input id="daysRange" type="range" min="1" max="10" value="1" step="1" aria-label="عدد أيام استمرار الصدمة من 1 إلى 10">
+        <div class="shock-scale" aria-hidden="true"><span>يوم واحد</span><span>10 أيام</span></div>
       </div>
       <div class="insight" aria-live="polite"><span>الحكم</span><p id="shockJudgment">—</p><small id="shockAction">—</small></div>
-      <p class="model-note"><b>حدود النموذج:</b> الاستجابة = α اليومي + β × الصدمة. هذا افتراض تعليمي مبني على الانحدار التاريخي، مو توقع ولا توصية. وقت الصدمات الحادة قد تنهار الارتباطات وتتغير السيولة والتقلب بشكل لا يلتقطه نموذج بسيط.</p>
+      <div class="infect" id="infectBox">
+        <div class="infect-head"><span>🌐 خريطة العدوى — رد الفعل المقدر للقطاعات كلها على هذا التصادم</span><button type="button" id="infectToggle" aria-expanded="false">إظهار</button></div>
+        <div class="infect-grid" id="infectGrid" hidden></div>
+        <small class="infect-note">مرتبة حسب حجم الأثر المقدر · اضغط أي قطاع ينتقل للمختبر فوراً · محسوبة من انحدار أيام الهبوط الحقيقية × جذر الأيام</small>
+      </div>
+      <p class="model-note"><b>حدود النموذج:</b> الاستجابة = α اليومي + β × الصدمة. هذا افتراض تعليمي مبني على الانحدار التاريخي، مو توقع ول
+        ولا يلتقط انهيار الارتباطات في الأزمات. آلة التصادم تفصل انحدار أيام الهبوط عن الصعود وتتراكم بجذر الأيام، وكلها افتراضات تعليمية من بيانات الإغلاقات فقطا توصية. وقت الصدمات الحادة قد تنهار الارتباطات وتتغير السيولة والتقلب بشكل لا يلتقطه نموذج بسيط.</p>
     </div>
   </section>
 
@@ -857,6 +885,61 @@ dialog::backdrop{background:rgba(7,28,24,.66);backdrop-filter:blur(5px)}
   function worstMarketShock(){
     let worst=0; for(let i=1;i<=state.t;i++) worst=Math.min(worst,marketReturns[i]); return worst*100;
   }
+  let infectOpen=false, infectBuilt=false;
+  function fmtDays(n){ return n===1?'يوم واحد':n===2?'يومان':`${n} أيام`; }
+  function asymBetas(entity){
+    const down=[],up=[];
+    for(let i=1;i<=state.t;i++){const m=marketReturns[i];(m<0?down:up).push([entity.returns[i],m]);}
+    function fit(pairs){
+      if(pairs.length<8) return null;
+      let sx=0,sy=0,sxy=0,sxx=0;
+      for(const [y,x] of pairs){sx+=x;sy+=y;sxy+=x*y;sxx+=x*x;}
+      const n=pairs.length,cov=sxy-sx*sy/n,varx=sxx-sx*sx/n;
+      if(varx<=0) return null;
+      const b=cov/varx;
+      return {a:sy/n-b*sx/n,b,n};
+    }
+    return {down:fit(down),up:fit(up)};
+  }
+  function collideResponse(entity,shock){
+    const ab=asymBetas(entity),days=state.days||1;
+    let eff,base=currentRegression();
+    if(shock<0&&ab.down) eff={a:ab.down.a,b:ab.down.b,n:ab.down.n,tag:'انحدار أيام الهبوط الحقيقية'};
+    else if(shock>0&&ab.up) eff={a:ab.up.a,b:ab.up.b,n:ab.up.n,tag:'انحدار أيام الصعود الحقيقية'};
+    else eff={a:base.alpha,b:base.beta,n:state.t,tag:'انحدار كامل الفترة'};
+    const daily=eff.a+eff.b*shock;
+    return {daily,cum:daily*Math.sqrt(days),days,eff};
+  }
+  function renderInfect(shock){
+    const grid=$('infectGrid');
+    if(!infectOpen) return;
+    const rows=[...sectorMembers.keys()].map(s=>{
+      const e={kind:'sector',code:'S:'+s,name:shortSector(s),returns:sectorReturns(s)};
+      const c=collideResponse(e,shock);
+      return {s,c};
+    }).sort((x,y)=>Math.abs(y.c.cum)-Math.abs(x.c.cum));
+    const mx=Math.max(...rows.map(r=>Math.abs(r.c.cum)),.0001);
+    grid.innerHTML='';
+    const frag=document.createDocumentFragment();
+    for(const r of rows){
+      const btn=document.createElement('button'); btn.type='button'; btn.className='infect-item';
+      btn.dataset.sector=r.s;
+      const w=Math.min(100,Math.abs(r.c.cum)/mx*100);
+      const neg=r.c.cum<0;
+      btn.innerHTML=`<span class="iname">${esc(r.s)}</span><span class="ival"><b class="${neg?'neg':'pos'}">${richPct(r.c.cum,1)}</b><span class="ibar"><i style="width:${w.toFixed(0)}%;background:${neg?'#e05252':'#3fbf7f'}"></i></span></span>`;
+      btn.setAttribute('aria-label',`قطاع ${r.s} — الأثر المقدر ${richPct(r.c.cum,1)} — اضغط للنقل للمختبر`);
+      frag.appendChild(btn);
+    }
+    grid.appendChild(frag); infectBuilt=true;
+  }
+  function infectClick(sector){
+    state.mode='sector'; state.sector=sector;
+    $('labSector').value=sector;
+    $('stockField').hidden=true; $('sectorField').hidden=false;
+    scheduleLab();
+  }
+  window.__x1={collideResponse,asymBetas,fmtDays};
+
   function renderLab(){
     const entity=currentEntity(),reg=currentRegression(),shock=state.shock/100,response=reg.alpha+reg.beta*shock;
     $('shockOutput').textContent=fmtPct(shock,1); $('shockOutput').classList.toggle('negative',shock<0);
@@ -866,6 +949,18 @@ dialog::backdrop{background:rgba(7,28,24,.66);backdrop-filter:blur(5px)}
     $('betaValue').textContent=fmtNum(reg.beta); $('betaWord').textContent=betaWord(reg.beta); $('alphaValue').textContent=`α = ${fmtPct(reg.alpha,3)}`;
     $('shockJudgment').innerHTML=`النموذج يعطي «${esc(entity.name)}» استجابة ${richPct(response,2)} مقابل ${richPct(shock,1)} للسوق. ${betaExplanation(reg.beta)}`;
     $('shockAction').innerHTML=state.shock===0?'الفعل: حرّك الصدمة يمينًا أو يسارًا، ولاحظ أن β تضرب حجم الحركة مو اتجاهها وحده.':`الفعل: اعكس الصدمة إلى ${richPct(-shock,1)} وقارن حجم الاستجابة، ثم جرّب شركة من قطاع ثاني.`;
+    const coll=collideResponse(entity,shock);
+    $('daysOutput').textContent=fmtDays(state.days||1);
+    $('cumValue').textContent=fmtPct(coll.cum,2); $('cumValue').classList.toggle('negative',coll.cum<0);
+    $('cumWord').textContent=coll.cum<0?'أثر تراكمي هابط':coll.cum>0?'أثر تراكمي صاعد':'لا أثر تراكمي';
+    $('betaMode').textContent=`${coll.eff.tag} · n=${coll.eff.n}`;
+    renderInfect(shock);
+    if(state.shock!==0){
+      const asym=(shock<0&&coll.eff.tag.includes('الهبوط')&&Math.abs(coll.eff.b)>Math.abs(reg.beta)*1.15)
+        ?' تنبيه التصادم: هذا الاسم تنزل أثقل من السوق يوم الهبوط تحديداً (β الهبوط أثقل من β الكلية) — سلوك مقاس من أيام الهبوط الفعلية.'
+        :'';
+      $('shockJudgment').innerHTML+=`${asym} والتصادم على ${fmtDays(state.days||1)} يقدّر أثراً تراكمياً ${richPct(coll.cum,2)} (الاستجابة اليومية × جذر الأيام — تقريب تعليمي يضعف مع الزمن ولا يُستخدم للتوقع).`;
+    }
     const worst=worstMarketShock(); $('worstDayBtn').textContent=`أسوأ يوم حقيقي: ${fmtPct(worst/100,2)}`;
     document.querySelectorAll('[data-shock]').forEach(btn=>btn.classList.toggle('active',Math.abs(Number(btn.dataset.shock)-state.shock)<.01));
   }
@@ -1014,6 +1109,20 @@ dialog::backdrop{background:rgba(7,28,24,.66);backdrop-filter:blur(5px)}
     $('labSector').addEventListener('change',event=>{state.sector=event.target.value;state.mapSector=state.sector;updateAll();savePrefs();});
     for(const id of ['labStock','compareStock'])$(id).addEventListener('change',event=>{state.company=event.target.value;updateAll();savePrefs();});
     $('shockRange').addEventListener('input',event=>{state.shock=Number(event.target.value);scheduleLab();});
+  state.days=state.days||1;
+  $('daysRange').value=String(state.days);
+  $('daysRange').addEventListener('input',event=>{state.days=Number(event.target.value);scheduleLab();});
+  $('infectToggle').addEventListener('click',()=>{
+    infectOpen=!infectOpen;
+    $('infectGrid').hidden=!infectOpen;
+    $('infectToggle').textContent=infectOpen?'إخفاء':'إظهار';
+    $('infectToggle').setAttribute('aria-expanded',String(infectOpen));
+    if(infectOpen) renderInfect(state.shock/100);
+  });
+  $('infectGrid').addEventListener('click',event=>{
+    const item=event.target.closest('.infect-item');
+    if(item) infectClick(item.dataset.sector);
+  });
     document.querySelectorAll('[data-shock]').forEach(btn=>btn.addEventListener('click',()=>{state.shock=Number(btn.dataset.shock);syncControls();renderLab();renderLesson();savePrefs();}));
     $('worstDayBtn').addEventListener('click',()=>{state.shock=Math.round(worstMarketShock()*100)/100;syncControls();renderLab();renderLesson();savePrefs();toast('اخترنا أسوأ يوم للمؤشر حتى التاريخ المحدد.');});
     document.querySelectorAll('[data-range]').forEach(btn=>btn.addEventListener('click',()=>{state.range=Number(btn.dataset.range);syncControls();renderCompare();renderLesson();savePrefs();}));
