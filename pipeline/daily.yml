@@ -1,0 +1,49 @@
+name: Daily data lift
+
+# الرفعة اليومية لبيانات السوق — من خوادم GitHub لا من أي جهاز
+# 18:00 و21:00 UTC = 21:00 ومنتصف الليل بتوقيت السعودية (بعد إقفال السوق وتثبيت الياهو)
+on:
+  schedule:
+    - cron: '0 18,21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-lift
+  cancel-in-progress: false
+
+jobs:
+  lift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run daily lift
+        run: python scripts/daily_lift.py
+
+      - name: Smoke gate (216 tests)
+        run: node smoke.js
+
+      - name: Commit & push
+        run: |
+          git config user.name "mirsal-bot"
+          git config user.email "bot@mirsal.local"
+          if [[ -n "$(git status --porcelain)" ]]; then
+            NEW=$(python3 -c "import json;d=json.load(open('.lift_report.json'));print(d.get('last','?'),d.get('days','?'),sep=' · ')" 2>/dev/null || echo refresh)
+            git add -A
+            git commit -m "Daily data lift $(date -u +%F) — ${NEW}"
+            git push
+            echo "PUSHED: ${NEW}"
+          else
+            echo "لا أيام تداول جديدة اليوم — لا commit (نهاية أسبوع أو بيانات مؤجلة)"
+          fi
