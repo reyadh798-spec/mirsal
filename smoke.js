@@ -85,7 +85,7 @@ const F = (a, b, t) => Math.abs(a - b) <= (t == null ? 0.05 : t);
 
 /* ── الأساس والجولات السابقة ── */
 T('البنية: السوق الكامل (≥380 شركة) بتقويم ≥240 يوماً', () => DB.companies.length>=380 && DB.companies[0].closes.length>=240);
-T('البنية: dates آخرها 2026-12-17 (بعد الرفعة الحية — بوابتها تتحدث مع كل bump)', () => DB.meta.dates[DB.meta.dates.length - 1] === '2026-12-29'&&DB.meta.dates.length===288);
+T('البنية: dates آخرها 2026-12-17 (بعد الرفعة الحية — بوابتها تتحدث مع كل bump)', () => DB.meta.dates[DB.meta.dates.length - 1] === '2026-12-30'&&DB.meta.dates.length===289);
 T('openCompany يعمل على الـ48 كله', () => { DB.companies.forEach(c => openCompany(c.code)); return true; });
 T('بحث pick برمز 1120', () => { pick('1120'); return true; });
 T('SMA خط مستقيم دقيق', () => { const a=[1,2,3,4,5,6,7,8,9,10]; const s=sma(a,5); return F(s[4],3)&&F(s[9],8); });
